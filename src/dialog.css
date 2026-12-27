@@ -1,0 +1,15 @@
+/* Estilo para los botones inferiores del diálogo de Joplin */
+button, .button {
+	background-color: rgba(0, 0, 0, 0.78) !important;
+	color: #ff8c00 !important;
+	border: 1px solid #ff8c00 !important;
+	border-radius: 6px !important;
+	padding: 8px 18px !important;
+	font-weight: 600 !important;
+	cursor: pointer !important;
+	transition: all 0.2s ease !important;
+}
+
+button:active, button:hover {
+	background-color: rgba(255, 140, 0, 0.2) !important;
+}
