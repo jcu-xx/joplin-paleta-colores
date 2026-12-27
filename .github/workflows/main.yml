@@ -5,6 +5,9 @@ on:
     branches: [ main, master ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -26,8 +29,15 @@ jobs:
           mkdir -p publish
           npm run dist
 
-      - name: Subir archivo .jpl listo para descargar
+      - name: Subir archivo .jpl como Artifact
         uses: actions/upload-artifact@v4
         with:
           name: joplin-paleta-colores-jpl
           path: publish/joplin-paleta-colores.jpl
+
+      - name: Publicar lanzamiento (Release) con el .jpl directo
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Versión 1.0.${{ github.run_number }}
+          files: publish/joplin-paleta-colores.jpl
