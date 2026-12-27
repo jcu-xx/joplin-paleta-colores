@@ -8,6 +8,7 @@ joplin.plugins.register({
 			}
 
 			const dialog = await joplin.views.dialogs.create('paletaColoresDialog');
+			await joplin.views.dialogs.addScript(dialog, './dialog.css');
 
 			const colores = [
 				{ nombre: 'Rojo intenso', hex: '#e74c3c' },
