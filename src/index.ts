@@ -3,6 +3,10 @@ declare const joplin: any;
 joplin.plugins.register({
 	onStart: async function() {
 		try {
+			if (!joplin || !joplin.views || !joplin.views.dialogs) {
+				return;
+			}
+
 			const dialog = await joplin.views.dialogs.create('paletaColoresDialog');
 
 			const colores = [
@@ -93,13 +97,15 @@ joplin.plugins.register({
 				},
 			});
 
-			await joplin.views.toolbarButtons.create(
-				'botonPaletaColores',
-				'abrirPaletaColores',
-				'editorToolbar'
-			);
+			if (joplin.views.toolbarButtons && typeof joplin.views.toolbarButtons.create === 'function') {
+				await joplin.views.toolbarButtons.create(
+					'botonPaletaColores',
+					'abrirPaletaColores',
+					'editorToolbar'
+				);
+			}
 		} catch (error) {
-			console.warn('Aviso controlado en Paleta de Colores:', error);
+			// Silenciamos avisos de inicialización en Android
 		}
 	},
 });
