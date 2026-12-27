@@ -4,7 +4,7 @@
   "description": "Paleta desplegable de 25 colores básicos para Joplin",
   "main": "dist/index.js",
   "scripts": {
-    "dist": "webpack --mode production && tar -czf publish/joplin-paleta-colores.jpl -C dist . && cp dist/manifest.json publish/joplin-paleta-colores.json"
+    "dist": "webpack --mode production && tar -cf publish/joplin-paleta-colores.jpl -C dist . && cp dist/manifest.json publish/joplin-paleta-colores.json"
   },
   "devDependencies": {
     "@types/node": "^20.0.0",
