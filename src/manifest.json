@@ -1,0 +1,11 @@
+{
+	"manifest_version": 1,
+	"id": "com.cantabria.joplin.paletacolores",
+	"app_min_version": "3.0",
+	"version": "1.0.0",
+	"name": "Paleta de Colores Básica",
+	"description": "Añade un botón en la barra de herramientas con 25 colores básicos para dar color al texto.",
+	"author": "Cantabria Dev",
+	"homepage_url": "https://github.com",
+	"platforms": ["desktop", "mobile"]
+}
