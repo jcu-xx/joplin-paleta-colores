@@ -1,0 +1,17 @@
+{
+  "name": "joplin-plugin-paleta-colores",
+  "version": "1.0.0",
+  "description": "Paleta desplegable de 25 colores básicos para Joplin",
+  "main": "dist/index.js",
+  "scripts": {
+    "dist": "webpack --mode production && tar -czf publish/joplin-paleta-colores.jpl -C dist . && cp dist/manifest.json publish/joplin-paleta-colores.json"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "copy-webpack-plugin": "^11.0.0",
+    "ts-loader": "^9.5.1",
+    "typescript": "^5.3.3",
+    "webpack": "^5.90.0",
+    "webpack-cli": "^5.1.4"
+  }
+}
