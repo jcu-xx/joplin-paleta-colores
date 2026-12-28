@@ -65,8 +65,8 @@ joplin.plugins.register({
 							${botonesHtml}
 						</div>
 						<div style="display: flex; justify-content: center; gap: 14px; margin-top: 18px;">
-							<button type="button" id="btnCancelar" style="${estiloBotonNaranja}">Cancelar</button>
-							<button type="button" id="btnAplicar" style="${estiloBotonNaranja}">Aplicar</button>
+							<button type="submit" id="btnCancelar" value="cancel" style="${estiloBotonNaranja}">Cancelar</button>
+							<button type="submit" id="btnAplicar" value="ok" style="${estiloBotonNaranja}">Aplicar</button>
 						</div>
 					</form>
 				</div>
@@ -80,28 +80,48 @@ joplin.plugins.register({
 						});
 					});
 
-					function cerrarDialogo(accionElegida) {
-						document.getElementById('accion').value = accionElegida;
-						if (typeof webviewApi !== 'undefined' && webviewApi.submitForm) {
-							webviewApi.submitForm();
-						} else {
-							document.getElementById('colorForm').submit();
+					document.getElementById('btnAplicar').addEventListener('click', function(e) {
+						document.getElementById('accion').value = 'ok';
+						if (typeof webviewApi !== 'undefined' && webviewApi.postMessage) {
+							webviewApi.postMessage({
+								accion: 'ok',
+								color: document.getElementById('selectedColor').value
+							});
 						}
-					}
-
-					document.getElementById('btnAplicar').addEventListener('click', function() {
-						cerrarDialogo('ok');
 					});
 
-					document.getElementById('btnCancelar').addEventListener('click', function() {
-						cerrarDialogo('cancel');
+					document.getElementById('btnCancelar').addEventListener('click', function(e) {
+						document.getElementById('accion').value = 'cancel';
+						if (typeof webviewApi !== 'undefined' && webviewApi.postMessage) {
+							webviewApi.postMessage({
+								accion: 'cancel',
+								color: ''
+							});
+						}
 					});
 				</script>
 			`;
 
 			await joplin.views.dialogs.setHtml(dialog, htmlPaleta);
-			// Ocultamos los botones estándar de Joplin para usar los nuestros personalizados
 			await joplin.views.dialogs.setButtons(dialog, []);
+
+			// Escuchamos el mensaje directo desde los botones personalizados en Android
+			if (joplin.views.dialogs.onMessage) {
+				await joplin.views.dialogs.onMessage(dialog, async (mensaje: any) => {
+					if (mensaje && mensaje.accion === 'ok' && mensaje.color) {
+						let textoSeleccionado = '';
+						try {
+							textoSeleccionado = await joplin.commands.execute('selectedText');
+						} catch (e) {}
+						const textoFinal = textoSeleccionado || 'Texto en color';
+						const htmlColoreado = `<span style="color: ${mensaje.color}">${textoFinal}</span>`;
+						await joplin.commands.execute('replaceSelection', htmlColoreado);
+					}
+					if (joplin.views.dialogs.close) {
+						await joplin.views.dialogs.close(dialog);
+					}
+				});
+			}
 
 			await joplin.commands.register({
 				name: 'abrirPaletaColores',
