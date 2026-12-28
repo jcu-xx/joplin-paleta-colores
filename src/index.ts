@@ -43,32 +43,18 @@ joplin.plugins.register({
 				</button>
 			`).join('');
 
-			const estiloBotonNaranja = `
-				background-color: rgba(0, 0, 0, 0.78);
-				color: #ff8c00;
-				border: 1px solid #ff8c00;
-				border-radius: 6px;
-				padding: 9px 18px;
-				font-size: 14px;
-				font-weight: 600;
-				cursor: pointer;
-				min-width: 95px;
-			`;
-
 			const htmlPaleta = `
-				<div style="padding: 12px 10px; text-align: center; font-family: sans-serif;">
-					<h3 id="tituloColor" style="margin-top: 0; margin-bottom: 14px; font-size: 16px;">Elige un color</h3>
+				<div style="padding: 10px; text-align: center; font-family: sans-serif;">
+					<h3 id="tituloColor" style="margin-top: 0; margin-bottom: 12px; font-size: 16px;">Elige un color</h3>
 					<form name="colorForm" id="colorForm">
 						<input type="hidden" name="selectedColor" id="selectedColor" value="" />
-						<input type="hidden" name="accion" id="accion" value="cancel" />
 						<div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; justify-items: center; max-width: 260px; margin: 0 auto;">
 							${botonesHtml}
 						</div>
-						<div style="display: flex; justify-content: center; gap: 14px; margin-top: 18px;">
-							<button type="submit" id="btnCancelar" value="cancel" style="${estiloBotonNaranja}">Cancelar</button>
-							<button type="submit" id="btnAplicar" value="ok" style="${estiloBotonNaranja}">Aplicar</button>
-						</div>
 					</form>
+					<p style="font-size: 12px; color: #888; margin-top: 12px; margin-bottom: 0;">
+						Toca un color y luego pulsa "Aplicar"
+					</p>
 				</div>
 				<script>
 					document.querySelectorAll('.color-btn').forEach(btn => {
@@ -79,49 +65,14 @@ joplin.plugins.register({
 							document.getElementById('tituloColor').innerText = this.getAttribute('data-nombre');
 						});
 					});
-
-					document.getElementById('btnAplicar').addEventListener('click', function(e) {
-						document.getElementById('accion').value = 'ok';
-						if (typeof webviewApi !== 'undefined' && webviewApi.postMessage) {
-							webviewApi.postMessage({
-								accion: 'ok',
-								color: document.getElementById('selectedColor').value
-							});
-						}
-					});
-
-					document.getElementById('btnCancelar').addEventListener('click', function(e) {
-						document.getElementById('accion').value = 'cancel';
-						if (typeof webviewApi !== 'undefined' && webviewApi.postMessage) {
-							webviewApi.postMessage({
-								accion: 'cancel',
-								color: ''
-							});
-						}
-					});
 				</script>
 			`;
 
 			await joplin.views.dialogs.setHtml(dialog, htmlPaleta);
-			await joplin.views.dialogs.setButtons(dialog, []);
-
-			// Escuchamos el mensaje directo desde los botones personalizados en Android
-			if (joplin.views.dialogs.onMessage) {
-				await joplin.views.dialogs.onMessage(dialog, async (mensaje: any) => {
-					if (mensaje && mensaje.accion === 'ok' && mensaje.color) {
-						let textoSeleccionado = '';
-						try {
-							textoSeleccionado = await joplin.commands.execute('selectedText');
-						} catch (e) {}
-						const textoFinal = textoSeleccionado || 'Texto en color';
-						const htmlColoreado = `<span style="color: ${mensaje.color}">${textoFinal}</span>`;
-						await joplin.commands.execute('replaceSelection', htmlColoreado);
-					}
-					if (joplin.views.dialogs.close) {
-						await joplin.views.dialogs.close(dialog);
-					}
-				});
-			}
+			await joplin.views.dialogs.setButtons(dialog, [
+				{ id: 'ok', title: 'Aplicar' },
+				{ id: 'cancel', title: 'Cancelar' }
+			]);
 
 			await joplin.commands.register({
 				name: 'abrirPaletaColores',
@@ -134,12 +85,14 @@ joplin.plugins.register({
 					} catch (e) {}
 
 					const resultado = await joplin.views.dialogs.open(dialog);
-					const datos = resultado && resultado.formData && resultado.formData.colorForm;
 
-					if (datos && datos.accion === 'ok' && datos.selectedColor) {
-						const textoFinal = textoSeleccionado || 'Texto en color';
-						const htmlColoreado = `<span style="color: ${datos.selectedColor}">${textoFinal}</span>`;
-						await joplin.commands.execute('replaceSelection', htmlColoreado);
+					if (resultado && resultado.id === 'ok' && resultado.formData && resultado.formData.colorForm) {
+						const colorElegido = resultado.formData.colorForm.selectedColor;
+						if (colorElegido) {
+							const textoFinal = textoSeleccionado || 'Texto en color';
+							const htmlColoreado = `<span style="color: ${colorElegido}">${textoFinal}</span>`;
+							await joplin.commands.execute('replaceSelection', htmlColoreado);
+						}
 					}
 				},
 			});
